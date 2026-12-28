@@ -66,8 +66,18 @@ img, d = base("AUDIO-FIRST")
 title(d, "Audio-First", 250, 130)
 title(d, "Media Pipeline", 400, 130)
 para(d, "Lock the script, pronunciations, and narration audio before any full video render. One verified audio lock, then one full render and one final visual QA pass.", 80, 600, font(40), 1400)
-d.rounded_rectangle([80, 800, 760, 900], 20, fill=PANEL, outline=EMERALD, width=3)
-d.text((110, 825), "3 stages  |  audio-only gate  |  SHA-256 lock", font=font(32, True, True), fill=EMERALD_LT)
+# Size the pill from the measured ink bounds of its label so the border never
+# touches or clips the text, with generous horizontal and vertical padding.
+PILL_TEXT = "3 stages  |  audio-only gate  |  SHA-256 lock"
+PILL_FONT = font(32, True, True)
+PILL_PAD_X, PILL_PAD_Y = 40, 30
+_bx0, _by0, _bx1, _by1 = d.textbbox((0, 0), PILL_TEXT, font=PILL_FONT)
+pill_left, pill_top = 80, 800
+pill_right = pill_left + 2 * PILL_PAD_X + (_bx1 - _bx0)
+pill_bottom = pill_top + 2 * PILL_PAD_Y + (_by1 - _by0)
+assert pill_right <= W - 80, "cover pill exceeds the card margin"
+d.rounded_rectangle([pill_left, pill_top, pill_right, pill_bottom], 20, fill=PANEL, outline=EMERALD, width=3)
+d.text((pill_left + PILL_PAD_X - _bx0, pill_top + PILL_PAD_Y - _by0), PILL_TEXT, font=PILL_FONT, fill=EMERALD_LT)
 img.save(os.path.join(OUT, "card_01_cover.png"))
 
 # Card 2: three stages
