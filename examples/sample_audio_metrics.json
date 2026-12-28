@@ -1,0 +1,58 @@
+{
+  "description": "Passing sample measurements for the 60-second Nimbus Dock sample narration. Use with --metrics-json for an offline dry run when no audio file or FFmpeg is at hand.",
+  "integrated_lufs": -14.1,
+  "true_peak_dbfs": -1.8,
+  "sample_peak_dbfs": -1.9,
+  "clipped_samples": 0,
+  "duration_seconds": 60,
+  "silences": [
+    {
+      "start": 0,
+      "end": 0.25,
+      "duration": 0.25
+    },
+    {
+      "start": 8.45,
+      "end": 8.62,
+      "duration": 0.17
+    },
+    {
+      "start": 13.42,
+      "end": 13.61,
+      "duration": 0.19
+    },
+    {
+      "start": 20.5,
+      "end": 20.68,
+      "duration": 0.18
+    },
+    {
+      "start": 29.55,
+      "end": 29.72,
+      "duration": 0.17
+    },
+    {
+      "start": 59.75,
+      "end": 60,
+      "duration": 0.25
+    }
+  ],
+  "acronym_positions": [
+    {
+      "term": "USB-C",
+      "time": 8.68
+    },
+    {
+      "term": "UCIe",
+      "time": 13.66
+    },
+    {
+      "term": "LAN",
+      "time": 20.75
+    },
+    {
+      "term": "API",
+      "time": 29.78
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Meet the new Nimbus Dock, the compact hub built for fast desks and faster teams.
+One cable connects your laptop through USB-C and carries power, video, and data at the same time.
+Inside, a UCIe chiplet link moves traffic between the controller and the ports with very low delay.
+A wired LAN port keeps video calls steady when wireless networks get crowded.
+Developers can automate every setting through a simple API, with clear logs for each device.
+Plug in two displays, a keyboard, storage, and a headset, and your whole setup wakes up together.
+The aluminum shell stays cool, the status light stays calm, and setup takes less than a minute.
+Every port is labeled on the back, so the first connection is easy, even in a dim studio or a busy office.
+Nimbus Dock ships this spring. Order today and give your desk room to breathe.

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, playbook, or benchmark, please cite it using these metadata."
+type: software
+title: "Audio-First Media Pipeline: Script and Pronunciation Lock, Audio-Only Gate, and Render Unlock for Narrated Video Workflows (GBS Playbook 22)"
+version: 1.0.0
+date-released: "2026-12-28"
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/audio-first-media-pipeline"
+url: "https://github.com/BenFrohman/audio-first-media-pipeline"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+keywords:
+  - audio-first
+  - media pipeline
+  - loudness
+  - EBU R128
+  - ITU-R BS.1770
+  - pronunciation
+  - Grok Bot playbook
+  - reproducibility

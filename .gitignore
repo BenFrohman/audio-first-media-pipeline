@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+audio_lock.json
+*.lock.tmp
+benchmark-work/
+*.mp4
+*.mkv
+*.wav
+.DS_Store

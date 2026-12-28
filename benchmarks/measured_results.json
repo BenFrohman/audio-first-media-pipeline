@@ -1,0 +1,156 @@
+{
+  "audio_first_locked": {
+    "audio_gate_iterations": [
+      {
+        "check_audio_exit": 0,
+        "iteration": "iteration_1_initial_draft",
+        "lint_exit": 0,
+        "locked": true,
+        "script": "sample_script_draft_v1.txt"
+      },
+      {
+        "check_audio_exit": 0,
+        "iteration": "iteration_2_acronym_pause_fix",
+        "lint_exit": 0,
+        "locked": true,
+        "script": "sample_script_draft_v2.txt"
+      },
+      {
+        "check_audio_exit": 0,
+        "iteration": "iteration_3_word_pronunciation_fix",
+        "lint_exit": 0,
+        "locked": true,
+        "script": "sample_script.txt"
+      }
+    ],
+    "audio_gate_runs": 3,
+    "cpu_seconds": 187.365,
+    "encoded_video_frames": 2880,
+    "full_video_render_qa_passes": 1,
+    "render_unlocked": true,
+    "steps": [
+      {
+        "iteration": "iteration_1_initial_draft",
+        "script": "sample_script_draft_v1.txt",
+        "work": [
+          "narration synthesis",
+          "lint-script",
+          "check-audio (audio only, no video encode)"
+        ]
+      },
+      {
+        "iteration": "iteration_2_acronym_pause_fix",
+        "script": "sample_script_draft_v2.txt",
+        "work": [
+          "narration synthesis",
+          "lint-script",
+          "check-audio (audio only, no video encode)"
+        ]
+      },
+      {
+        "iteration": "iteration_3_word_pronunciation_fix",
+        "script": "sample_script.txt",
+        "work": [
+          "narration synthesis",
+          "lint-script",
+          "check-audio (audio only, no video encode)"
+        ]
+      },
+      {
+        "iteration": "final_after_audio_lock",
+        "script": "sample_script.txt",
+        "work": [
+          "verify-render-unlock",
+          "1080p master render",
+          "720p preview render",
+          "final QA pass (loudness + full visual decode)"
+        ]
+      }
+    ],
+    "video_output_bytes": 70175480,
+    "video_outputs": [
+      "audio_first_final/master_1080p.mp4",
+      "audio_first_final/preview_720p.mp4"
+    ],
+    "wall_seconds": 46.654
+  },
+  "baseline_video_first": {
+    "cpu_seconds": 551.934,
+    "encoded_video_frames": 8640,
+    "full_video_render_qa_passes": 3,
+    "steps": [
+      {
+        "iteration": "iteration_1_initial_draft",
+        "script": "sample_script_draft_v1.txt",
+        "work": [
+          "narration synthesis",
+          "1080p master render",
+          "720p preview render",
+          "QA pass (loudness + full visual decode)"
+        ]
+      },
+      {
+        "iteration": "iteration_2_acronym_pause_fix",
+        "script": "sample_script_draft_v2.txt",
+        "work": [
+          "narration synthesis",
+          "1080p master render",
+          "720p preview render",
+          "QA pass (loudness + full visual decode)"
+        ]
+      },
+      {
+        "iteration": "iteration_3_word_pronunciation_fix",
+        "script": "sample_script.txt",
+        "work": [
+          "narration synthesis",
+          "1080p master render",
+          "720p preview render",
+          "QA pass (loudness + full visual decode)"
+        ]
+      }
+    ],
+    "video_output_bytes": 210526119,
+    "video_outputs": [
+      "baseline_1/master_1080p.mp4",
+      "baseline_1/preview_720p.mp4",
+      "baseline_2/master_1080p.mp4",
+      "baseline_2/preview_720p.mp4",
+      "baseline_3/master_1080p.mp4",
+      "baseline_3/preview_720p.mp4"
+    ],
+    "wall_seconds": 88.507
+  },
+  "environment": {
+    "cpu_count": 8,
+    "ffmpeg_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+    "python_version": "3.13.5",
+    "timestamp_utc": "2026-12-28T19:15:00Z"
+  },
+  "measurement_notes": [
+    "All values are measured directly during this run.",
+    "CPU seconds include the benchmark process and all child processes (FFmpeg and gate subprocesses).",
+    "No cloud cost or token figures are computed or extrapolated."
+  ],
+  "reduction_percent": {
+    "cpu_seconds": 66.1,
+    "encoded_video_frames": 66.7,
+    "full_video_render_qa_passes": 66.7,
+    "video_output_bytes": 66.7,
+    "wall_seconds": 47.3
+  },
+  "schema": "audio-first-benchmark/1.0",
+  "task": {
+    "audio_sample_rate_hz": 48000,
+    "duration_seconds": 60.0,
+    "fps": 24,
+    "iterations": [
+      "iteration_1_initial_draft",
+      "iteration_2_acronym_pause_fix",
+      "iteration_3_word_pronunciation_fix"
+    ],
+    "resolution": "1920x1080",
+    "revisions": 2
+  }
+}

@@ -1,0 +1,142 @@
+% references.bib - Audio-First Media Pipeline
+% Real, verified references on broadcast loudness measurement, FFmpeg loudness filters,
+% speech recognition for transcript checks, speech synthesis, and citation metadata.
+% Standards and software manuals are cited by their official publisher URLs.
+
+@techreport{itu_bs1770_4,
+  author      = {{International Telecommunication Union}},
+  title       = {Recommendation {ITU-R BS.1770-4}: Algorithms to measure audio programme loudness and true-peak audio level},
+  institution = {ITU Radiocommunication Sector},
+  address     = {Geneva},
+  year        = {2015},
+  month       = oct,
+  url         = {https://www.itu.int/rec/R-REC-BS.1770}
+}
+
+@techreport{ebu_r128,
+  author      = {{European Broadcasting Union}},
+  title       = {{EBU R 128}: Loudness normalisation and permitted maximum level of audio signals},
+  institution = {European Broadcasting Union},
+  address     = {Geneva},
+  year        = {2023},
+  url         = {https://tech.ebu.ch/publications/r128}
+}
+
+@techreport{ebu_tech3341,
+  author      = {{European Broadcasting Union}},
+  title       = {{EBU Tech 3341}: Loudness metering: {EBU} Mode metering to supplement {EBU} {R 128} loudness normalisation},
+  institution = {European Broadcasting Union},
+  address     = {Geneva},
+  year        = {2023},
+  url         = {https://tech.ebu.ch/publications/tech3341}
+}
+
+@techreport{ebu_tech3342,
+  author      = {{European Broadcasting Union}},
+  title       = {{EBU Tech 3342}: Loudness Range: A measure to supplement loudness normalisation in accordance with {EBU} {R 128}},
+  institution = {European Broadcasting Union},
+  address     = {Geneva},
+  year        = {2023},
+  url         = {https://tech.ebu.ch/publications/tech3342}
+}
+
+@techreport{atsc_a85,
+  author      = {{Advanced Television Systems Committee}},
+  title       = {{ATSC A/85}: Techniques for Establishing and Maintaining Audio Loudness for Digital Television},
+  institution = {Advanced Television Systems Committee},
+  address     = {Washington, DC},
+  year        = {2013},
+  url         = {https://www.atsc.org/atsc-documents/a85-techniques-for-establishing-and-maintaining-audio-loudness-for-digital-television/}
+}
+
+@manual{ffmpeg_filters,
+  author       = {{FFmpeg Developers}},
+  title        = {FFmpeg Filters Documentation: {ebur128}, {loudnorm}, {silencedetect}, and {astats} audio filters},
+  organization = {FFmpeg project},
+  year         = {2026},
+  url          = {https://ffmpeg.org/ffmpeg-filters.html}
+}
+
+@manual{ffmpeg_documentation,
+  author       = {{FFmpeg Developers}},
+  title        = {FFmpeg Documentation},
+  organization = {FFmpeg project},
+  year         = {2026},
+  url          = {https://ffmpeg.org/documentation.html}
+}
+
+@article{radford2022whisper,
+  author  = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg and McLeavey, Christine and Sutskever, Ilya},
+  title   = {Robust Speech Recognition via Large-Scale Weak Supervision},
+  journal = {arXiv preprint arXiv:2212.04356},
+  year    = {2022},
+  doi     = {10.48550/arXiv.2212.04356},
+  url     = {https://arxiv.org/abs/2212.04356}
+}
+
+@inproceedings{panayotov2015librispeech,
+  author    = {Panayotov, Vassil and Chen, Guoguo and Povey, Daniel and Khudanpur, Sanjeev},
+  title     = {Librispeech: An {ASR} corpus based on public domain audio books},
+  booktitle = {2015 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {5206--5210},
+  publisher = {IEEE},
+  year      = {2015},
+  doi       = {10.1109/ICASSP.2015.7178964}
+}
+
+@article{abdelhamid2014cnn,
+  author  = {Abdel-Hamid, Ossama and Mohamed, Abdel-rahman and Jiang, Hui and Deng, Li and Penn, Gerald and Yu, Dong},
+  title   = {Convolutional Neural Networks for Speech Recognition},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {22},
+  number  = {10},
+  pages   = {1533--1545},
+  year    = {2014},
+  doi     = {10.1109/TASLP.2014.2339736}
+}
+
+@inproceedings{watanabe2018espnet,
+  author    = {Watanabe, Shinji and Hori, Takaaki and Karita, Shigeki and Hayashi, Tomoki and Nishitoba, Jiro and Unno, Yuya and others},
+  title     = {{ESPnet}: End-to-End Speech Processing Toolkit},
+  booktitle = {Interspeech 2018},
+  pages     = {2207--2211},
+  publisher = {ISCA},
+  year      = {2018},
+  doi       = {10.21437/Interspeech.2018-1456}
+}
+
+@article{geary2020loudness,
+  author  = {Geary, Sean and Torcoli, Matteo and Paulus, Jouni and Simon, Christian},
+  title   = {Loudness Differences for Voice-Over-Voice Audio in {TV} and Streaming},
+  journal = {Journal of the Audio Engineering Society},
+  volume  = {68},
+  year    = {2020},
+  doi     = {10.17743/jaes.2020.0022}
+}
+
+@inproceedings{zhao2013pronunciation,
+  author    = {Zhao, Junhong and Yuan, Hua and Leung, Wai-Kim and Meng, Helen and Liu, Jia and Xia, Shanhong},
+  title     = {Audiovisual synthesis of exaggerated speech for corrective feedback in computer-assisted pronunciation training},
+  booktitle = {2013 IEEE International Conference on Acoustics, Speech and Signal Processing},
+  pages     = {8218--8222},
+  publisher = {IEEE},
+  year      = {2013},
+  doi       = {10.1109/ICASSP.2013.6639267}
+}
+
+@incollection{brixen2011metering,
+  author    = {Brixen, Eddy B.},
+  title     = {Loudness Metering},
+  booktitle = {Audio Metering: Measurements, Standards and Practice},
+  publisher = {Focal Press},
+  year      = {2011},
+  doi       = {10.1016/b978-0-240-81467-4.10014-0}
+}
+
+@misc{cff_1_2_0,
+  author       = {{{Citation File Format contributors}}},
+  title        = {Citation File Format 1.2.0},
+  year         = {2021},
+  howpublished = {Zenodo},
+  url          = {https://citation-file-format.github.io/}
+}

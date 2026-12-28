@@ -1,0 +1,10 @@
+{
+  "pronunciations": {
+    "USB-C": "U S B C",
+    "UCIe": "U C I E",
+    "LAN": "lan",
+    "API": "A P I",
+    "Nimbus": "NIM-bus"
+  },
+  "notes": "Spoken forms are hints for text-to-speech. Spell letters with spaces to force letter-by-letter reading; write LAN as a word so it is read as one syllable."
+}

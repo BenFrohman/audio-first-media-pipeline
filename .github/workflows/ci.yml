@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} gate, tests, and benchmark smoke
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Compile
+        run: python3 -m py_compile scripts/audio_first_gate.py scripts/benchmark_pipeline.py scripts/citation_check.py tests/test_audio_first_gate.py
+
+      - name: Unit tests (100% pass, zero skips)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          if grep -Eq "\.\.\. (skipped|FAIL|ERROR)|^(FAILED|OK \(skipped)" unittest.log; then echo "skipped or failing tests found"; exit 1; fi
+          grep -q "^OK" unittest.log
+
+      - name: 30-second offline dry run
+        run: bash examples/dry_run.sh
+
+      - name: Benchmark harness smoke test (3-second task)
+        run: |
+          python3 scripts/benchmark_pipeline.py --duration 3 --output-dir /tmp/bench-smoke
+          python3 - <<'PY'
+          import json
+          r = json.load(open("/tmp/bench-smoke/measured_results.json"))
+          b, a = r["baseline_video_first"], r["audio_first_locked"]
+          assert b["full_video_render_qa_passes"] == 3, b
+          assert a["full_video_render_qa_passes"] == 1, a
+          assert b["encoded_video_frames"] > a["encoded_video_frames"]
+          assert a["render_unlocked"] is True
+          print("benchmark smoke OK:", b["encoded_video_frames"], "->", a["encoded_video_frames"], "frames")
+          PY
+
+      - name: Forbidden wording scan (working tree + git history)
+        run: |
+          set -euo pipefail
+          pat="$(printf '%s|%s|%s' 'appro''ved' 'pend''ing' 'await''ing')"
+          fail=0
+          if git grep -nIiE "$pat" HEAD -- . ; then echo "forbidden wording found in working tree"; fail=1; fi
+          for c in $(git rev-list --all); do
+            if git grep -nIiE "$pat" "$c" -- . ; then echo "forbidden wording found in commit $c"; fail=1; fi
+            if git log -1 --format=%B "$c" | grep -nIiE "$pat"; then echo "forbidden wording found in message of commit $c"; fail=1; fi
+          done
+          exit "$fail"
+
+      - name: Secret, local-path, and private-name scan (working tree + git history)
+        run: |
+          set -euo pipefail
+          fail=0
+          scan() {
+            local label="$1" pattern="$2"
+            if git grep -nIiE "$pattern" HEAD -- . ; then echo "hygiene: $label found in working tree"; fail=1; fi
+            for c in $(git rev-list --all); do
+              if git grep -nIiE "$pattern" "$c" -- . ; then echo "hygiene: $label found in commit $c"; fail=1; fi
+            done
+          }
+          scan "local workspace path" '/work''space/'
+          scan "home directory path" '/ho''me/[a-z]'
+          scan "private project name" 'Xtor''Y3|Baby[ -]Gro''k'
+          scan "secret-like token" '(xai-[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)'
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.(example|sample|template)$'; then echo "hygiene: .env file tracked"; fail=1; fi
+          exit "$fail"
