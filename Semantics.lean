@@ -28,7 +28,7 @@ def formal_claim : Prop :=
 -- Independent literal Lean transcription of the playbook's gate rules.
 --
 -- Sources (v1.1.0 text, carried unchanged onto this branch):
--- - `README.md`, sha256 `7f4665e2a09319072e2656d6f6738febf89e5043ab15d9f046581ec5cb4a35d6`,
+-- - `README.md`, sha256 `aee7478638e64792ec8d230ba1d0eff8270ce0a65415a8e6831b0c977022221b`,
 --   line 9 and lines 23-28.
 -- - `skill/SKILL.md`, sha256 `55d3f519d43f503ce7169e4b388cde8b197b29d101b5b40181fee594a3f7d924`,
 --   lines 20, 24, 30-31, 44, 50 and 58.

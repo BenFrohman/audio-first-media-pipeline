@@ -3,6 +3,11 @@ message: "If you use this software, playbook, or benchmark, please cite it using
 type: software
 title: "4-Gate Anti-Loop Media Pipeline: Audio-First Locking, Stills Before Motion, Batched Surgical Splices, and Deterministic Overlays with Clean-Room Final QA (GBS Playbook 22)"
 version: 1.2.0
+doi: "10.5281/zenodo.25743791"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25743791"
+    description: "Zenodo record for version 1.2.0"
 date-released: "2026-12-29"
 license: Apache-2.0
 repository-code: "https://github.com/BenFrohman/audio-first-media-pipeline"

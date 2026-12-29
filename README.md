@@ -4,7 +4,7 @@
 [![Citation Check](https://github.com/BenFrohman/audio-first-media-pipeline/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/audio-first-media-pipeline/actions/workflows/citation-check.yml)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.12-3776AB.svg)](https://www.python.org/)
-[![DOI](https://img.shields.io/badge/Zenodo%20DOI-placeholder-lightgrey.svg)](#citation)
+[![DOI](https://img.shields.io/badge/Zenodo%20DOI-10.5281%2Fzenodo.25743791-blue.svg)](https://doi.org/10.5281/zenodo.25743791)
 
 **Lock the narration before you render the picture, lock the stills before you animate, batch every fix into one splice pass, and finish with deterministic overlays and an independent final QA.** A drop-in Grok Bot skill, standard-library Python gates, and a clean-room before/after benchmark that keep full video renders and visual review loops from repeating for problems that a cheaper locked artifact already catches.
 
@@ -202,7 +202,7 @@ If you use this playbook, gate, or benchmark, please cite [`CITATION.cff`](CITAT
 }
 ```
 
-Zenodo DOI: reserved upon deposit (placeholder until the Zenodo record is published).
+Zenodo DOI: [10.5281/zenodo.25743791](https://doi.org/10.5281/zenodo.25743791)
 
 ## Author
 
