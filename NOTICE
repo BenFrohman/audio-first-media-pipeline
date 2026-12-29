@@ -1,4 +1,4 @@
-Audio-First Media Pipeline (audio-first-media-pipeline)
+4-Gate Anti-Loop Media Pipeline: Audio-First Media Pipeline (audio-first-media-pipeline)
 Copyright (c) 2026 Benjamin Stanley Frohman
 ORCID: https://orcid.org/0009-0006-7068-3718
 
@@ -6,4 +6,7 @@ This product includes software and documentation developed by
 Benjamin Stanley Frohman, licensed under the Apache License, Version 2.0.
 
 Repository: https://github.com/BenFrohman/audio-first-media-pipeline
-Zenodo DOI: to be assigned (placeholder until the Zenodo record is published).
+Zenodo DOI: reserved upon deposit (placeholder until the Zenodo record is published).
+
+Version 1.1.0 adds the four-gate architecture document, the four-gate pre-flight
+checker, and the technical paper in paper/.

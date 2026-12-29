@@ -1,0 +1,171 @@
+{
+  "acronym_gap_findings": [
+    {
+      "gap_seconds": 0.17,
+      "silence": [
+        8.45,
+        8.62
+      ],
+      "status": "ok",
+      "term": "USB-C",
+      "time": 8.68
+    },
+    {
+      "gap_seconds": 0.19,
+      "silence": [
+        13.42,
+        13.61
+      ],
+      "status": "ok",
+      "term": "UCIe",
+      "time": 13.66
+    },
+    {
+      "gap_seconds": 0.18,
+      "silence": [
+        20.5,
+        20.68
+      ],
+      "status": "ok",
+      "term": "LAN",
+      "time": 20.75
+    },
+    {
+      "gap_seconds": 0.17,
+      "silence": [
+        29.55,
+        29.72
+      ],
+      "status": "ok",
+      "term": "API",
+      "time": 29.78
+    }
+  ],
+  "audio": {
+    "file": "sample_audio_metrics.json",
+    "kind": "metrics-json",
+    "sha256": "5ca5206e9d8e81f99e09cb7318ede7cc9658bb92de545dc1f29f8be721125515"
+  },
+  "audio_checks": [
+    {
+      "check": "integrated_loudness_lufs",
+      "detail": "",
+      "expected": "-14.0 +/- 1.0 LUFS",
+      "passed": true,
+      "value": -14.1
+    },
+    {
+      "check": "true_peak_dbfs",
+      "detail": "",
+      "expected": "<= -1.5 dBFS",
+      "passed": true,
+      "value": -1.8
+    },
+    {
+      "check": "clipped_samples",
+      "detail": "",
+      "expected": "<= 0",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "check": "duration_seconds",
+      "detail": "",
+      "expected": "51.00-69.00 s (explicit target, target 60.00 s)",
+      "passed": true,
+      "value": 60.0
+    },
+    {
+      "check": "silence_gaps_around_acronyms",
+      "detail": "provided positions",
+      "expected": "each adjacent gap 0.04-0.60 s",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "check": "transcript_word_error_rate",
+      "detail": "normalized word-level diff of transcript against locked script",
+      "expected": "<= 0.05",
+      "passed": true,
+      "value": 0.0
+    }
+  ],
+  "lock_sha256": "3282840e5ab26f9d4b9b6f79520b75278f719b2b119e8e5047d785c863594b11",
+  "locked": true,
+  "metrics": {
+    "clipped_samples": 0,
+    "duration_seconds": 60.0,
+    "integrated_lufs": -14.1,
+    "silences": [
+      {
+        "duration": 0.25,
+        "end": 0.25,
+        "start": 0.0
+      },
+      {
+        "duration": 0.17,
+        "end": 8.62,
+        "start": 8.45
+      },
+      {
+        "duration": 0.19,
+        "end": 13.61,
+        "start": 13.42
+      },
+      {
+        "duration": 0.18,
+        "end": 20.68,
+        "start": 20.5
+      },
+      {
+        "duration": 0.17,
+        "end": 29.72,
+        "start": 29.55
+      },
+      {
+        "duration": 0.25,
+        "end": 60.0,
+        "start": 59.75
+      }
+    ],
+    "true_peak_dbfs": -1.8
+  },
+  "metrics_source": "metrics-json",
+  "pronunciation_map": {
+    "file": "pronunciation_map.json",
+    "sha256": "f3b0af4e0b74299cd268952dbb899e13ced672ce7cecf435fa755b8d3f270e27"
+  },
+  "schema": "audio-first-lock/1.0",
+  "script": {
+    "file": "sample_script.txt",
+    "sha256": "a0824a86eb1ebb8f44446f9f85c8bf283791d0014eeb33c92c176badcbe5bbe2"
+  },
+  "script_lint": {
+    "acronyms_unmapped": [],
+    "estimated_spoken_seconds": 58.8,
+    "passed": true,
+    "warnings": 0,
+    "word_count": 147
+  },
+  "thresholds": {
+    "duration_tolerance_ratio": 0.15,
+    "lufs_tolerance": 1.0,
+    "max_acronym_gap_seconds": 0.6,
+    "max_clipped_samples": 0,
+    "max_true_peak_dbfs": -1.5,
+    "max_word_error_rate": 0.05,
+    "min_acronym_gap_seconds": 0.04,
+    "silence_min_seconds": 0.03,
+    "silence_noise_db": -40.0,
+    "target_lufs": -14.0,
+    "words_per_minute": 150.0
+  },
+  "tool_version": "1.0.0",
+  "transcript_diff": {
+    "edit_distance": 0,
+    "hypothesis_words": 148,
+    "reference_words": 148,
+    "similarity_ratio": 1.0,
+    "word_error_rate": 0.0
+  }
+}

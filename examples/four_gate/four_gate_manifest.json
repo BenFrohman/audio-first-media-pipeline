@@ -1,0 +1,131 @@
+{
+  "gates": {
+    "gate1": {
+      "audio_lock": "sample_audio_lock.json",
+      "metrics_json": "../sample_audio_metrics.json",
+      "pronunciation_locked": true,
+      "pronunciation_map": "../pronunciation_map.json",
+      "script": "../sample_script.txt",
+      "script_locked": true,
+      "transcript": "sample_whisper_transcript.txt",
+      "transcript_checked": true,
+      "transcript_sha256": "a0824a86eb1ebb8f44446f9f85c8bf283791d0014eeb33c92c176badcbe5bbe2"
+    },
+    "gate2": {
+      "stills": [
+        {
+          "checks": {
+            "composition": "verified",
+            "face": "verified",
+            "framing": "verified",
+            "hands": "verified"
+          },
+          "file": "stills/kf_01_open.fixture",
+          "id": "kf_01_open",
+          "sha256": "b1b46365768c4c04203f55c934af95298812c79e66e75649b2c92a3a8553d2fa"
+        },
+        {
+          "checks": {
+            "composition": "verified",
+            "face": "verified",
+            "framing": "verified",
+            "hands": "verified"
+          },
+          "file": "stills/kf_02_ports.fixture",
+          "id": "kf_02_ports",
+          "sha256": "ab4c34454eedf963e9bc83d528c09743ad9ef7a3613bb5c3cd7783a1f409fdd3"
+        },
+        {
+          "checks": {
+            "composition": "verified",
+            "face": "verified",
+            "framing": "verified",
+            "hands": "verified"
+          },
+          "file": "stills/kf_03_close.fixture",
+          "id": "kf_03_close",
+          "sha256": "9220fd2391b67c307738b1e350952c11e1b18040e753c7ec82917ac8778e7877"
+        }
+      ],
+      "stills_manifest_sha256": "b1d23c4dab038640c18bef9cf709969a9238fb63171cf42441767c503f4573ab"
+    },
+    "gate3": {
+      "defects": [
+        {
+          "batched_into_splice_pass": 1,
+          "description": "hand overlaps the USB-C port in shot 2",
+          "id": "d1",
+          "shot": "kf_02_ports",
+          "status": "fixed"
+        },
+        {
+          "batched_into_splice_pass": 1,
+          "description": "closing shot framing drifts left",
+          "id": "d2",
+          "shot": "kf_03_close",
+          "status": "fixed"
+        }
+      ],
+      "exports": [
+        {
+          "file": "exports/master_1080p.fixture",
+          "kind": "master_1080p",
+          "sha256": "1bfcffc3fccec080c87cbabbb5a277b6414d343e7a57ccb8fdfaee1b7755632a"
+        },
+        {
+          "file": "exports/preview_720p.fixture",
+          "kind": "preview_720p",
+          "sha256": "8fcc5d73bf809f9e497390fcc1ae32b27384134e4ee64f657355a96eb8d808a6"
+        }
+      ],
+      "full_rerender_passes": 0,
+      "review_passes": 1,
+      "splice_passes": 1
+    },
+    "gate4": {
+      "bot_preflight": [
+        {
+          "bot": "audio-lane",
+          "clean_room": true,
+          "result": "verified"
+        },
+        {
+          "bot": "picture-lane",
+          "clean_room": true,
+          "result": "verified"
+        },
+        {
+          "bot": "overlay-lane",
+          "clean_room": true,
+          "result": "verified"
+        }
+      ],
+      "overlays": [
+        {
+          "applied_as": "deterministic-post-production",
+          "baked_into_generative_video": false,
+          "file": "overlays/captions.fixture",
+          "id": "captions",
+          "kind": "caption",
+          "sha256": "f79f238c9cde612898856b8dd167f12e54277b156cb1b8c01e13dcfec2584573"
+        },
+        {
+          "applied_as": "deterministic-post-production",
+          "baked_into_generative_video": false,
+          "file": "overlays/branding.fixture",
+          "id": "wordmark",
+          "kind": "branding",
+          "sha256": "828aed477b99b002f253b22c4e0ca99c99d76a605572e9124cfec5fb8f53e0a1"
+        }
+      ],
+      "owner_signoff": {
+        "independent": true,
+        "recorded": true,
+        "result": "signed-off"
+      }
+    }
+  },
+  "manifest_sha256": "12f1ab8a1d4b6eb6bfbc733d5f259af921d2aa1414835a274304762d22294d7c",
+  "project": "Nimbus Dock 60-second narrated product spot (example)",
+  "schema": "four-gate-manifest/1.0"
+}

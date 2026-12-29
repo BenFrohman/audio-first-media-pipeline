@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/BenFrohman/audio-first-media-pipeline",
+  "version": "1.2.0",
+  "semantics_path": "Semantics.lean",
+  "sources": [
+    {
+      "path": "README.md",
+      "sha256": "fe20d517ffe083f0dda239fa35772e10bf73f2c597fc93a8417ef8c006c944c1",
+      "lines": [
+        9,
+        23,
+        24,
+        25,
+        26,
+        28
+      ]
+    },
+    {
+      "path": "skill/SKILL.md",
+      "sha256": "55d3f519d43f503ce7169e4b388cde8b197b29d101b5b40181fee594a3f7d924",
+      "lines": [
+        20,
+        24,
+        30,
+        31,
+        44,
+        50,
+        58
+      ]
+    }
+  ],
+  "readme_sha256": "fe20d517ffe083f0dda239fa35772e10bf73f2c597fc93a8417ef8c006c944c1",
+  "skill_sha256": "55d3f519d43f503ce7169e4b388cde8b197b29d101b5b40181fee594a3f7d924",
+  "formal_claim_sha256": "e929cba4e2d600c84974d55c0d82c8d0f58031a05339818adf70218f7fc7f245",
+  "paper_claim_sha256": "099baa95747c4a17ccc626fcfe59098bac49cf43dd021b31e921f6b6280ab81c",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "dependencies": "core Lean 4 only (no Mathlib, no Std, no Batteries)",
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "public_theorems": [
+    "FourGate.no_render_before_audio_lock",
+    "FourGate.unlock_refused_without_audio_lock",
+    "FourGate.stills_before_motion",
+    "FourGate.motion_refused_without_stills",
+    "FourGate.at_most_one_splice_pass",
+    "FourGate.at_most_one_review_pass",
+    "FourGate.second_splice_refused",
+    "FourGate.fixes_needed_exactly_one_splice",
+    "FourGate.gate3_complete_exactly_one_splice",
+    "FourGate.overlays_after_gate3",
+    "FourGate.signoff_after_overlays",
+    "FourGate.signoff_after_preflight",
+    "FourGate.signoff_is_terminal",
+    "FourGate.later_gate_needs_earlier",
+    "FourGate.happy_path_completes",
+    "Semantics.formal_claim_holds",
+    "Semantics.intended_correspondence",
+    "Semantics.paper_claim_holds"
+  ],
+  "playbook_author": "Benjamin Stanley Frohman",
+  "transcription_review": "paper_claim is transcribed from the playbook text; the author's review of the transcription is recorded separately",
+  "locked_on": "2026-12-29",
+  "status": "locked"
+}

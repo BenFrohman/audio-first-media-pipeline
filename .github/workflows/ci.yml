@@ -36,7 +36,7 @@ jobs:
           ffmpeg -version | head -n 1
 
       - name: Compile
-        run: python3 -m py_compile scripts/audio_first_gate.py scripts/benchmark_pipeline.py scripts/citation_check.py tests/test_audio_first_gate.py
+        run: python3 -m py_compile scripts/audio_first_gate.py scripts/benchmark_pipeline.py scripts/citation_check.py scripts/four_gate_preflight.py tests/test_audio_first_gate.py tests/test_four_gate_preflight.py
 
       - name: Unit tests (100% pass, zero skips)
         run: |
