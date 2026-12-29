@@ -8,8 +8,9 @@ and fails if the two tables differ. It also checks the gate order and the
 consecutive-prefix rule (`gates_verified`, `next_gate`, `verified-but-blocked`).
 
 Run: python3 -m pytest tests/test_lean_conformance.py -v
-The existing `unittest discover` run imports this module but collects no unittest
-cases from it; the Lean CI job runs it with pytest.
+The module imports only the standard library, so the existing `unittest discover`
+run can import it; it collects no unittest cases from it. The Lean CI job runs it
+with pytest.
 
 Author: Benjamin Stanley Frohman
 License: Apache-2.0
@@ -21,8 +22,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-
-import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -38,7 +37,7 @@ def lean_table():
     else:
         lake = shutil.which("lake") or os.path.expanduser("~/.elan/bin/lake")
         if not os.path.isfile(lake) and not shutil.which("lake"):
-            pytest.fail("Lean exporter not built and lake not found; run `lake build` first")
+            raise AssertionError("Lean exporter not built and lake not found; run `lake build` first")
         out = subprocess.run([lake, "exe", "ExportTable"], capture_output=True, text=True, check=True, cwd=ROOT)
     return json.loads(out.stdout)
 
