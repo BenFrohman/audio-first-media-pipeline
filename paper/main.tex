@@ -18,8 +18,8 @@
 Independent Researcher\\
 ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
 \texttt{282656011+BenFrohman@users.noreply.github.com}}
-\date{December 28, 2026\\[4pt]
-\small Version 1.1.0 \quad | \quad Zenodo DOI: reserved upon deposit\\
+\date{December 29, 2026\\[4pt]
+\small Version 1.2.0 \quad | \quad Zenodo DOI: reserved upon deposit\\
 \small Repository: \url{https://github.com/BenFrohman/audio-first-media-pipeline}}
 
 \begin{document}
@@ -152,6 +152,38 @@ With $N$ revisions there are $N+1$ iterations; the video-first loop runs $N+1$ f
 In a multi-agent production, each bot stays in its strongest lane: narration and audio locking (Gate~1), keyframe stills and motion (Gate~2), splice and export (Gate~3), overlays and packaging, and independent verification (Gate~4). The manifest records a local clean-room pre-flight for each lane, so a lane cannot mark another lane's work as verified, and the final owner sign-off is independent of all production lanes. The four-gate manifest makes the hand-off between lanes explicit: a downstream lane starts only when the upstream lock is verified against current hashes.
 
 \paragraph{Showcase clip.} 30-second showcase clip: cross-link reserved for the companion showcase clip. The clip is produced separately with the audio-first gate and will be linked from the repository once it is available.
+
+\section{Lean 4 gate proofs (version 1.2.0)}
+\label{sec:lean}
+
+Version 1.2.0 includes a state-machine model of the four-gate order in \texttt{FourGate/}, with the semantics lock in \texttt{Semantics.lean}. It is written in core Lean~4, pinned to toolchain \texttt{leanprover/lean4:v4.30.0}, without Mathlib. The Truth Gate lists 18 public theorems and scans the Lean sources for \texttt{sorry}, \texttt{admit}, and \texttt{native\_decide}; none is used. The four invariants below hold in every reachable state, as stated by \texttt{Semantics.paper\_claim}:
+\begin{enumerate}
+\item \textbf{Audio lock before rendering.} Rendering is not unlocked unless the audio is locked (\texttt{FourGate.no\_\-render\_\-before\_\-audio\_\-lock}).
+\item \textbf{Stills before motion.} Motion does not start unless the stills have passed (\texttt{FourGate.stills\_\-before\_\-motion}).
+\item \textbf{One batched fix pass.} There is at most one splice pass. If the review found defects and Gate~3 is complete, there is exactly one splice pass (\texttt{FourGate.at\_\-most\_\-one\_\-splice\_\-pass}, \texttt{FourGate.fixes\_\-needed\_\-exactly\_\-one\_\-splice}).
+\item \textbf{Overlays and final QA last.} Overlays are applied only after Gate~3 is complete. The final owner sign-off is recorded only after the overlays, and after that sign-off no event is accepted (\texttt{FourGate.overlays\_\-after\_\-gate3}, \texttt{FourGate.signoff\_\-after\_\-overlays}, \texttt{FourGate.signoff\_\-is\_\-terminal}).
+\end{enumerate}
+
+The proposition \texttt{Semantics.paper\_claim} is a separate transcription of the gate rules written in the repository's README and skill. The theorem \texttt{Semantics.intended\_correspondence} proves it equivalent to \texttt{Semantics.formal\_claim}, and \texttt{Semantics.paper\_claim\_holds} derives the transcribed rules from the proof. The \texttt{\#print axioms} output shows that every public theorem depends only on \texttt{propext} and \texttt{Quot.sound}, only on \texttt{propext}, or on no axioms. In particular:
+\begin{verbatim}
+'Semantics.intended_correspondence' depends on axioms:
+    [propext, Quot.sound]
+'Semantics.paper_claim_holds' depends on axioms:
+    [propext, Quot.sound]
+\end{verbatim}
+
+GitHub Actions wrote the \texttt{kernel-certificate} artifact 18122875974 in \href{https://github.com/BenFrohman/audio-first-media-pipeline/actions/runs/52468458075}{run 52468458075} on commit \nolinkurl{a1bd3112a52841f62a5bcc561d7fca574446cb20}. That run built the model, ran the Truth Gate, and replayed all 6 modules with the stock Lean checker shipped with v4.30.0; its coverage check recorded that every source module was replayed. The certificate applies to that commit, which contains the same Lean definitions and proofs as this version.
+
+\paragraph{Scope.} This is a model of the gate logic, not a verified extraction of the Python checker. Its proofs concern gate order and pass counts. Hash and file checks are abstracted to Boolean outcomes, and the SHA-256 re-lock rule is checked by the Python checker and is not part of the Lean claim. Four conformance tests in that run passed: they compare the exported Lean transition table, gate order, and splice-pass count rule with the behavior of the Python checker on the sealed example manifest. Testing agreement on examples does not prove that the Python code implements the model. The kernel certifies the locked propositions; whether the transcription faithfully reads the written rules is a separate review.
+
+Rebuild and check with:
+{\small
+\begin{verbatim}
+lake build && bash scripts/verify-lock.sh && lake exe ExportTable \
+  && python3 -m pytest -v tests/test_lean_conformance.py \
+  && bash scripts/kernel_replay.sh cert-out
+\end{verbatim}
+}
 
 \section{Reproducibility}
 \label{sec:repro}

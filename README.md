@@ -195,7 +195,7 @@ If you use this playbook, gate, or benchmark, please cite [`CITATION.cff`](CITAT
   author  = {Frohman, Benjamin Stanley},
   title   = {{4-Gate Anti-Loop Media Pipeline: Audio-First Locking, Stills Before Motion, Batched Surgical Splices, and Deterministic Overlays with Clean-Room Final QA (GBS Playbook 22)}},
   year    = {2026},
-  version = {1.1.0},
+  version = {1.2.0},
   license = {Apache-2.0},
   url     = {https://github.com/BenFrohman/audio-first-media-pipeline},
   note    = {ORCID: 0009-0006-7068-3718}
