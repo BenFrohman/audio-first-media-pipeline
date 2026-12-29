@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, playbook, or benchmark, please cite it using these metadata."
 type: software
 title: "4-Gate Anti-Loop Media Pipeline: Audio-First Locking, Stills Before Motion, Batched Surgical Splices, and Deterministic Overlays with Clean-Room Final QA (GBS Playbook 22)"
-version: 1.1.0
-date-released: "2026-12-28"
+version: 1.2.0
+date-released: "2026-12-29"
 license: Apache-2.0
 repository-code: "https://github.com/BenFrohman/audio-first-media-pipeline"
 url: "https://github.com/BenFrohman/audio-first-media-pipeline"
