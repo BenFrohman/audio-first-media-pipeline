@@ -6,7 +6,7 @@ This product includes software and documentation developed by
 Benjamin Stanley Frohman, licensed under the Apache License, Version 2.0.
 
 Repository: https://github.com/BenFrohman/audio-first-media-pipeline
-Zenodo DOI: reserved upon deposit (placeholder until the Zenodo record is published).
+Zenodo DOI: 10.5281/zenodo.25743791 (https://doi.org/10.5281/zenodo.25743791)
 
 Version 1.1.0 adds the four-gate architecture document, the four-gate pre-flight
 checker, and the technical paper in paper/.
