@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xurl}
+\sloppy
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{The 4-Gate Anti-Loop Media Pipeline:\\ Audio-First Locking, Stills Before Motion, Batched Surgical Splices,\\ and Deterministic Overlays with Clean-Room Final QA}}
+\author{Benjamin Stanley Frohman\\
+Independent Researcher\\
+ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
+\texttt{282656011+BenFrohman@users.noreply.github.com}}
+\date{December 28, 2026\\[4pt]
+\small Version 1.1.0 \quad | \quad Zenodo DOI: reserved upon deposit\\
+\small Repository: \url{https://github.com/BenFrohman/audio-first-media-pipeline}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Narrated media production frequently falls into expensive loops: a full video is rendered, reviewed, and rendered again because of a defect that a cheaper upstream artifact would already have revealed. This paper describes the \emph{4-Gate Anti-Loop Media Pipeline}, an open, reproducible workflow that generalizes the Audio-First Media Pipeline (GBS Playbook~22) to the whole production. Four interlocking gates each require a cheaper artifact to be locked and verified, with SHA-256 hashes, before the more expensive step that depends on it begins. Gate~1, the Stage~0 Audio-First Gate, locks the script, the phoneme and acronym pronunciations, a Whisper transcript check \citep{radford2022whisper}, and a mix at $-14.0$~LUFS with true peak at most $-1.5$~dBFS, measured according to ITU-R BS.1770 and EBU~R~128 \citep{itu_bs1770_4,ebu_r128}, before any video render. Gate~2, the Stills-Before-Motion Gate, verifies face, hands, framing, and composition on locked keyframe stills before clips are animated. Gate~3, the Single Batched Surgical-Splice Fix Pass, collects every defect from one review pass and fixes them in one surgical splice pass, emitting exactly one final 1080p master and one 720p preview. Gate~4 applies text, captions, and branding as deterministic post-production overlays, runs a local clean-room pre-flight on every participating bot, and closes with one independent final owner sign-off. A deterministic standard-library checker verifies a sealed four-gate manifest and blocks every gate that follows the first locked gate. On the committed 60-second 1080p24 benchmark, the audio-first locked pipeline reduced wall-clock time from $88.51$~s to $46.65$~s ($-47.3\%$), CPU time from $551.93$~s to $187.37$~s ($-66.1\%$), encoded frames from $8{,}640$ to $2{,}880$ ($-66.7\%$), video output bytes from $210{,}526{,}119$ to $70{,}175{,}480$ ($-66.7\%$), and full render plus QA passes from $3$ to $1$ ($-66.7\%$). These figures measure local render compute and workflow structure only; no cloud usage, token, or dollar delta is fabricated or extrapolated.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+\label{sec:intro}
+
+A narrated video, film, commercial, explainer, or social clip combines several artifacts that are produced at very different costs: a script, a pronunciation plan, a narration track, keyframe stills, animated clips, an assembled timeline, and text or branding layers. When a defect in a cheap artifact is discovered only after an expensive artifact has been produced, the expensive artifact is produced again. Two or three script revisions can therefore multiply into two or three full master renders, preview encodes, and review passes.
+
+The Audio-First Media Pipeline \citep{frohman2026audiofirst} addressed the narration part of this problem: pronunciation, acronym pauses, loudness, true peak, clipping, pacing, and dropped words are properties of the script and the audio, so they can be checked before any picture exists. Version~1.1.0 of the repository unifies that pipeline with three further gates that apply the same principle to stills, review fixes, and overlays. The unifying rule is:
+
+\begin{quote}
+\emph{Every expensive step starts only after the cheaper artifact it depends on is locked and verified, and every lock is bound to SHA-256 hashes so that a later edit re-locks the downstream steps.}
+\end{quote}
+
+\paragraph{Contributions.} This paper contributes (i)~a precise specification of the four interlocking gates and their ordering (Section~\ref{sec:gates}); (ii)~a description of the SHA-256 artifact locking and the deterministic manifest checker (Section~\ref{sec:locking}); (iii)~the verified benchmark results for Gate~1 and an explicit statement of measurement scope (Section~\ref{sec:benchmark}); (iv)~a lane-separated multi-agent operating model with a clean-room final stage (Section~\ref{sec:lanes}); and (v)~a discussion of limitations (Section~\ref{sec:limits}).
+
+\section{Background and related practice}
+\label{sec:background}
+
+\paragraph{Loudness and peak control.} Programme loudness measurement is standardized by ITU-R BS.1770 \citep{itu_bs1770_4}, and EBU~R~128 defines loudness normalization and a permitted maximum true-peak level for broadcast \citep{ebu_r128}. EBU Tech~3341 specifies the ``EBU Mode'' metering that supplements R~128 \citep{ebu_tech3341}, and EBU Tech~3342 defines Loudness Range \citep{ebu_tech3342}. In North American practice, ATSC~A/85 gives techniques for establishing and maintaining loudness for digital television \citep{atsc_a85}. Practical treatments of loudness metering are given by \citet{brixen2011metering}, and listener sensitivity to loudness differences between voice-over and background audio is studied by \citet{geary2020loudness}. The pipeline measures integrated loudness and true peak with the FFmpeg \texttt{ebur128} filter \citep{ffmpeg_filters,ffmpeg_documentation}, and it uses the streaming-oriented target of $-14.0$~LUFS with a tolerance of $\pm 1.0$~LU and a true-peak ceiling of $-1.5$~dBFS; the target can be changed per delivery specification, for example to the $-23$~LUFS broadcast target of EBU~R~128.
+
+\paragraph{Transcript verification.} Robust speech recognition trained on large-scale weak supervision, such as Whisper \citep{radford2022whisper}, makes it practical to transcribe a narration track and compare the transcript with the locked script. Benchmark corpora such as LibriSpeech \citep{panayotov2015librispeech}, convolutional acoustic models \citep{abdelhamid2014cnn}, and open toolkits such as ESPnet \citep{watanabe2018espnet} document the broader development of automatic speech recognition on which such transcript checks rely. The gate computes a normalized word-level edit distance between the locked script and the transcript and requires a word error rate of at most $0.05$ by default.
+
+\paragraph{Pronunciation.} Pronunciation of acronyms, brand names, and technical terms is a frequent source of narration revisions. Audiovisual pronunciation feedback has been studied in computer-assisted pronunciation training \citep{zhao2013pronunciation}. The pipeline keeps an explicit pronunciation map from written term to spoken form and flags unmapped acronyms and risky punctuation pauses before audio is generated.
+
+\paragraph{Integrity and citation.} SHA-256 binds each lock to the exact bytes that passed \citep{nist_fips180_4}. Reproducible citation metadata follow the Citation File Format \citep{cff_1_2_0}, and archived research objects follow the FAIR principles of findability, accessibility, interoperability, and reusability \citep{wilkinson2016fair}.
+
+\section{The four interlocking gates}
+\label{sec:gates}
+
+Table~\ref{tab:gates} summarizes the gates. A gate opens only when every earlier gate is verified.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cp{3.3cm}p{5.3cm}p{4.3cm}@{}}
+\toprule
+Gate & Name & Locked or checked & Recorded artifact \\
+\midrule
+1 & Stage 0 Audio-First Gate & Script, phoneme/acronym pronunciation, Whisper transcript check, $-14.0$~LUFS / $\le -1.5$~dBFS mix, before any video render & \texttt{audio\_lock.json} with SHA-256 of script, audio, and pronunciation map \\
+\addlinespace
+2 & Stills-Before-Motion Gate & Face, hands, framing, and composition on locked keyframe stills, before animating clips & Stills manifest with SHA-256 per still and a digest over the list \\
+\addlinespace
+3 & Single Batched Surgical-Splice Fix Pass & All defects from one review batched into one surgical splice pass; one 1080p master and one 720p preview & Defect list with batch and fix status; export SHA-256 values \\
+\addlinespace
+4 & Deterministic Overlays + Clean-Room Pre-Flight / Independent Final QA Gate & Deterministic post-production overlays; local clean-room pre-flight on every bot; one independent final owner sign-off & Overlay SHA-256 values; per-bot pre-flight results; owner sign-off record \\
+\bottomrule
+\end{tabular}
+\caption{The four interlocking gates of the 4-Gate Anti-Loop Media Pipeline.}
+\label{tab:gates}
+\end{table}
+
+\subsection{Gate 1: Stage 0 Audio-First Gate}
+\label{sec:gate1}
+
+Gate~1 keeps the three stages of the Audio-First Media Pipeline.
+\begin{enumerate}[leftmargin=1.6em]
+\item \emph{Script and pronunciation lock.} The script is checked for word count and spoken-duration budget, unmapped acronyms, and risky punctuation pauses, and each acronym is mapped to a spoken form.
+\item \emph{Fast audio-only gate.} Only narration audio is generated. The gate checks integrated loudness $-14.0$~LUFS~$\pm 1.0$~LU, true peak $\le -1.5$~dBFS, zero clipped samples, the duration window, silence gaps around acronyms, and the transcript diff against the locked script. Failed checks regenerate audio only.
+\item \emph{Render unlock.} The full video render is unlocked only when \texttt{audio\_lock.json} records \texttt{locked: true}, passes its integrity digest, and matches the SHA-256 hashes of the current script and audio.
+\end{enumerate}
+In the unified pipeline, Gate~1 additionally requires that the pronunciation map hash is recorded in the lock and unchanged, and that the transcript check is recorded in the lock and within the word-error-rate limit.
+
+\subsection{Gate 2: Stills-Before-Motion Gate}
+\label{sec:gate2}
+
+Animating a shot is more expensive than generating or inspecting its keyframe still. Gate~2 therefore audits every keyframe still for four properties before any clip is animated: \emph{face} (identity and expression consistent with the shot), \emph{hands} (no malformed or merged fingers, no implausible contact with objects), \emph{framing} (subject placement and headroom), and \emph{composition} (balance, background, and continuity with neighboring shots). A still that fails is regenerated as a still, not as a clip. Each locked still is recorded with its SHA-256 and its four check results in a stills manifest, and the manifest records \texttt{stills\_manifest\_sha256}, a digest over the ordered list. Because the stills are planned against the locked narration timing from Gate~1, a still is never animated to narration that may still change.
+
+\subsection{Gate 3: Single Batched Surgical-Splice Fix Pass}
+\label{sec:gate3}
+
+After clips are animated from locked stills and assembled, a review loop can degenerate into one full re-render per defect. Gate~3 requires exactly one review pass, in which every defect is collected into one list, and exactly one surgical splice pass, in which all listed defects are fixed by replacing only the affected segments. The number of full re-render passes must be zero, and every defect must be marked as batched into the single splice pass and fixed. The pass emits exactly one final 1080p master and one 720p preview export; the checker rejects duplicate, missing, or unexpected export kinds and verifies the SHA-256 of each export.
+
+\subsection{Gate 4: Deterministic Overlays and Clean-Room Final QA}
+\label{sec:gate4}
+
+Text rendered inside generative video is a common source of retries, because a misspelled caption or a distorted logo can force a clip to be generated again. Gate~4 requires text, captions, and branding to be applied as deterministic post-production overlays on the master, never baked into generative video, so that a text fix is an overlay change rather than a generative retry. Each overlay is recorded with its kind (\texttt{text}, \texttt{caption}, or \texttt{branding}), its application method, a flag stating that it is not baked into generative video, and its SHA-256.
+
+Gate~4 then requires a local clean-room pre-flight recorded for every participating bot, each marked as a clean-room run with result \texttt{verified}, and one independent final owner sign-off, recorded as independent, recorded, and \texttt{signed-off}. The owner sign-off is independent of the lanes that produced the media.
+
+\subsection{Ordering and interlocking}
+\label{sec:order}
+
+Let $G_1,\dots,G_4$ be the gate predicates, where $G_i$ is true when gate $i$'s own checks pass. Gate $k$ is \emph{open} only if $G_1 \wedge \dots \wedge G_k$ holds, and the pipeline is complete only if all four hold. The checker reports a gate whose own checks pass but that follows a locked gate as \emph{verified-but-blocked}. The gates interlock as follows: Gate~1 fixes narration timing for the stills of Gate~2; Gate~2 removes common picture defects before motion exists, so the single review in Gate~3 sees fewer defects; Gate~3 produces the single master on which Gate~4 overlays are placed; and Gate~4 closes the loop without reopening it, unless a fix changes the script or audio, in which case the Gate~1 hashes no longer match and the pipeline re-locks from Gate~1.
+
+\section{SHA-256 artifact locking and the deterministic checker}
+\label{sec:locking}
+
+Each lock is a JSON document serialized canonically (sorted keys, fixed indentation, UTF-8, trailing newline). The audio lock stores the SHA-256 of the locked script, the audio file or recorded metrics, and the pronunciation map, and an integrity digest computed as the SHA-256 of the canonical lock body without the digest field. The four-gate manifest (\texttt{four-gate-manifest/1.0}) stores, for every still, export, overlay, and transcript, the relative file path and its SHA-256, the stills-manifest digest, and a manifest integrity digest \texttt{manifest\_sha256} computed the same way. Because SHA-256 is collision resistant \citep{nist_fips180_4}, any change to a locked artifact is detected by recomputation.
+
+The checker \texttt{scripts/four\_gate\_preflight.py} uses only the Python standard library and reuses the verified render-unlock logic of \texttt{scripts/audio\_first\_gate.py}. Its \texttt{seal} subcommand fills artifact hashes and digests deterministically, and its \texttt{check} subcommand verifies the manifest and exits with $0$ when all four gates are verified, $1$ when at least one gate is locked, and $2$ on a usage or input error. Neither command needs network access or tokens. The repository test suite contains 63 tests: the original 32 tests for the audio-first gate and benchmark, and 31 tests for the four-gate checker, including manifest integrity, tampering with the script, pronunciation map, transcript, stills, and exports, the splice and export rules, overlay and sign-off rules, blocking order, determinism, and exit codes.
+
+\section{Verified benchmark results}
+\label{sec:benchmark}
+
+The committed benchmark compares a video-first loop with the audio-first locked pipeline on one identical synthetic task: 1920$\times$1080, 24~fps, 60~s, 48~kHz narration, and three script iterations (initial draft, acronym-pause fix, and word-pronunciation fix), that is, two revisions. The baseline renders a 1080p master and a 720p preview and runs a QA pass (loudness measurement plus a full visual decode) on every iteration. The audio-first pipeline runs the script lint and audio gate on every iteration and, after the render unlock, renders one 1080p master, one 720p preview, and one final QA pass. Table~\ref{tab:bench} reproduces the values in \texttt{benchmarks/measured\_results.json} exactly.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & Video-first & Audio-first locked & Reduction \\
+\midrule
+Wall-clock time (s) & 88.51 & 46.65 & 47.3\% \\
+CPU time (s) & 551.93 & 187.37 & 66.1\% \\
+Encoded video frames & 8,640 & 2,880 & 66.7\% \\
+Video output bytes & 210,526,119 & 70,175,480 & 66.7\% \\
+Full render + QA passes & 3 & 1 & 66.7\% \\
+\bottomrule
+\end{tabular}
+\caption{Measured 60-second 1080p24 benchmark, two script revisions (three iterations). Environment: 8 CPUs, Python 3.13.5, FFmpeg 7.1.6, Linux x86\_64.}
+\label{tab:bench}
+\end{table}
+
+With $N$ revisions there are $N+1$ iterations; the video-first loop runs $N+1$ full passes and the audio-first pipeline runs $1$, removing the fraction $N/(N+1)$ of full passes, which is $66.7\%$ for $N=2$.
+
+\paragraph{Measurement scope.} The benchmark directly measures local wall-clock time, CPU time (including child processes), encoded frames, output bytes, and full render plus QA pass counts. It measures Gate~1 only. Gates~2--4 are specified and checked structurally by the pre-flight checker; no separate timing result for Gates~2--4 is reported here. Cloud spend, model tokens, and human review time were not measured, and no cloud token or dollar delta is fabricated or extrapolated. Wall-clock and CPU results depend on hardware and encoder settings.
+
+\section{Multi-agent lane separation}
+\label{sec:lanes}
+
+In a multi-agent production, each bot stays in its strongest lane: narration and audio locking (Gate~1), keyframe stills and motion (Gate~2), splice and export (Gate~3), overlays and packaging, and independent verification (Gate~4). The manifest records a local clean-room pre-flight for each lane, so a lane cannot mark another lane's work as verified, and the final owner sign-off is independent of all production lanes. The four-gate manifest makes the hand-off between lanes explicit: a downstream lane starts only when the upstream lock is verified against current hashes.
+
+\paragraph{Showcase clip.} 30-second showcase clip: cross-link reserved for the companion showcase clip. The clip is produced separately with the audio-first gate and will be linked from the repository once it is available.
+
+\section{Reproducibility}
+\label{sec:repro}
+
+The repository contains the gate CLIs, the skill, the benchmark, the sealed example four-gate manifest, tests, and this paper. The offline dry run exercises the audio-first stages, confirms that an edited script keeps the render locked, verifies all four gates on the sealed example manifest, and confirms that a still edited after locking locks Gate~2 and blocks Gates~3 and~4:
+\begin{verbatim}
+git clone https://github.com/BenFrohman/audio-first-media-pipeline.git
+cd audio-first-media-pipeline
+bash examples/dry_run.sh
+python3 -m unittest discover -s tests -v
+python3 scripts/benchmark_pipeline.py --duration 60 --output-dir benchmarks
+\end{verbatim}
+The example stills, exports, and overlays are small text fixtures standing in for image and video bytes; the checker hashes file bytes, so the same checks apply to real PNG, MP4, and subtitle files.
+
+\section{Limitations}
+\label{sec:limits}
+
+The benchmark uses a deterministic synthetic narration and a machine-side QA pass, and its timing depends on the machine. The still checks of Gate~2 and the review of Gate~3 are recorded human or model judgments; the checker verifies that they were recorded as verified and that the artifacts are unchanged, not that the judgments are correct. The loudness target is a delivery choice, not a universal requirement. No measurement of cloud usage, tokens, or cost is made.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The 4-Gate Anti-Loop Media Pipeline extends audio-first locking to stills, review fixes, overlays, and final QA. By locking each cheaper artifact with SHA-256 before the expensive step that depends on it, batching fixes into one splice pass, and keeping text deterministic and verification independent, the pipeline removes repeated full renders without trading away the delivered picture and sound. The committed benchmark shows that the audio-first gate alone reduced full render and QA passes from three to one on the 60-second 1080p24 task.
+
+\section*{Data and code availability}
+All code, manifests, benchmark data, and the paper source are in the repository \url{https://github.com/BenFrohman/audio-first-media-pipeline}, licensed under the Apache License, Version~2.0. Zenodo DOI: reserved upon deposit.
+
+\section*{Author contribution}
+Benjamin Stanley Frohman is the sole author.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

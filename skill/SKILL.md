@@ -1,9 +1,9 @@
 ---
 name: audio-first-media-pipeline
-description: Enforce a three-stage Audio-First Media Pipeline for narrated video, film, commercial, podcast, and creative work. Lock the script and pronunciations, pass a fast audio-only gate, and only then unlock one full video render plus a single final visual QA pass.
+description: Enforce the 4-Gate Anti-Loop Media Pipeline, whose Gate 1 is the three-stage Audio-First Media Pipeline, for narrated video, film, commercial, podcast, and creative work. Lock the script and pronunciations, pass a fast audio-only gate, and only then unlock one full video render plus a single final visual QA pass; then lock keyframe stills before motion, batch all review defects into one surgical splice pass, and finish with deterministic overlays, per-bot clean-room pre-flight, and one independent final owner sign-off.
 ---
 
-# Audio-First Media Pipeline
+# 4-Gate Anti-Loop Media Pipeline (Audio-First Media Pipeline)
 
 Author: Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)
 License: Apache-2.0
@@ -19,7 +19,45 @@ Most narration defects can be heard and measured in the audio alone. Rendering a
 
 Do not start a full video render or a visual review loop until `audio_lock.json` records `locked: true` and `verify-render-unlock` exits 0 for the current script and audio.
 
-## Stage 1: Script and pronunciation lock
+## The four interlocking gates
+
+Gate 1 is the Audio-First Media Pipeline described in the stages below. Version 1.1.0 adds three downstream gates. Move to a gate only when every earlier gate is verified.
+
+| Gate | Rule |
+| --- | --- |
+| Gate 1: Stage 0 Audio-First Gate | Lock the script, phoneme/acronym pronunciations, Whisper transcript check, and -14.0 LUFS / <= -1.5 dBFS mix with a SHA-256 lock before any video render (Stages 1-3 below) |
+| Gate 2: Stills-Before-Motion Gate | Audit face, hands, framing, and composition on locked keyframe stills, recorded in a SHA-256 stills manifest, before animating clips |
+| Gate 3: Single Batched Surgical-Splice Fix Pass | Batch all defects from one review pass into a single surgical splice pass; emit one final 1080p master and one 720p preview export; no multi-pass full re-renders |
+| Gate 4: Deterministic Overlays + Clean-Room Pre-Flight / Independent Final QA Gate | Apply text, captions, and branding as deterministic post-production overlays, never baked into generative video retries; run a local clean-room pre-flight on every bot; record one independent final owner sign-off |
+
+Record the artifacts in a four-gate manifest (see `examples/four_gate/four_gate_manifest.json`), seal it, and check it:
+
+```bash
+python3 scripts/four_gate_preflight.py seal  --manifest four_gate_manifest.json
+python3 scripts/four_gate_preflight.py check --manifest four_gate_manifest.json
+```
+
+Exit 0 means all four gates are verified. Any non-zero exit means the pipeline is locked at the first gate that is not verified; fix that gate before continuing. Architecture: `docs/FOUR_GATE_ARCHITECTURE.md`.
+
+### Gate 2 procedure: stills before motion
+
+1. After Gate 1 is verified, generate keyframe stills for each shot against the locked narration timing. Do not animate yet.
+2. Audit each still for face, hands, framing, and composition, and regenerate only the stills that fail.
+3. Record each locked still's SHA-256 and its four check results, seal the manifest, and continue only when Gate 2 is verified.
+
+### Gate 3 procedure: one batched surgical-splice fix pass
+
+1. Animate clips only from Gate 2 locked stills, assemble the timeline, and run exactly one review pass.
+2. Collect every defect from that review into one list and fix them all in one surgical splice pass that replaces only the affected segments.
+3. Emit exactly one final 1080p master and one 720p preview export. Do not run repeated full re-renders.
+
+### Gate 4 procedure: deterministic overlays and final QA
+
+1. Apply text, captions, and branding as deterministic post-production overlays on the master. Never bake them into generative video, so a text fix never triggers a generative retry.
+2. Every participating bot runs a local clean-room pre-flight on its own lane and records the result.
+3. One independent final owner sign-off closes the pipeline. If a fix changes the script or audio, Gate 1 hashes no longer match and the pipeline re-locks from Gate 1.
+
+## Gate 1, Stage 1: Script and pronunciation lock
 
 1. Collect the narration script and a pronunciation map (term to spoken form), for example `examples/pronunciation_map.json`.
 2. Run:

@@ -1,0 +1,13 @@
+name = "audio-first-media-pipeline"
+version = "1.2.0"
+defaultTargets = ["FourGate", "Semantics", "ExportTable"]
+
+[[lean_lib]]
+name = "FourGate"
+
+[[lean_lib]]
+name = "Semantics"
+
+[[lean_exe]]
+name = "ExportTable"
+root = "ExportTable"

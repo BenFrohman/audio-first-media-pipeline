@@ -1,0 +1,85 @@
+name: Lean kernel certificate
+
+# Builds the Lean 4 gate model with its pinned toolchain, runs the Truth Gate lock check
+# and the #print axioms audit, checks conformance between the Python checker and the Lean
+# transition table, replays every module with the stock leanchecker one module at a time,
+# checks that every module was replayed, and uploads the logs as a kernel certificate
+# for the exact commit.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-certificate:
+    name: Lean build, Truth Gate, conformance, and stock kernel replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Set up Python and pytest
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python -m pip install --upgrade pytest
+
+      - name: Record commit and toolchain
+        run: |
+          mkdir -p cert-out
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+              echo "pull request head: ${{ github.event.pull_request.head.sha }}"
+            fi
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "lean --version: $(lean --version)"
+            echo "lake --version: $(lake --version)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee cert-out/environment.txt
+          cp lake-manifest.json cert-out/lake-manifest.json
+          if grep -q '"name": *"mathlib"' lake-manifest.json; then echo "FAIL: Mathlib dependency found"; exit 1; fi
+
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee cert-out/build.log
+          if grep -n "declaration uses 'sorry'" cert-out/build.log; then echo "FAIL: sorry in build"; exit 1; fi
+
+      - name: Truth Gate lock check, sorry/axiom scan, and #print axioms
+        run: |
+          set -o pipefail
+          bash scripts/verify-lock.sh 2>&1 | tee cert-out/truth-gate.txt
+
+      - name: Conformance between the Python checker and the Lean transition table
+        run: |
+          set -o pipefail
+          lake exe ExportTable | tee cert-out/lean-transition-table.json
+          python3 -m pytest -v tests/test_lean_conformance.py 2>&1 | tee cert-out/conformance.txt
+
+      - name: Stock leanchecker replay, one module at a time, with coverage guard
+        run: |
+          set -o pipefail
+          bash scripts/kernel_replay.sh cert-out
+
+      - name: Upload kernel certificate for this commit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-certificate
+          path: cert-out/
+          if-no-files-found: error

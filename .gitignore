@@ -8,3 +8,11 @@ benchmark-work/
 *.mkv
 *.wav
 .DS_Store
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+
+.lake/
